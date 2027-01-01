@@ -1211,14 +1211,16 @@
       const cell = cells[i];
       const val = g.board[i];
       const isGiven = puzzle[i] !== 0;
+      const isHinted = !isGiven && g.hinted.has(i);
 
       cell.className = 'sdk-cell';
       if (isGiven) {
         cell.classList.add('is-given');
-      } else if (val !== 0 && !g.hinted.has(i)) {
+      } else if (isHinted) {
+        cell.classList.add('is-hinted');
+      } else if (val !== 0) {
         cell.classList.add('is-player');
       }
-      if (g.hinted.has(i)) cell.classList.add('is-hinted');
 
       const r = ROW_INDEX[i];
       const c = COL_INDEX[i];
@@ -1233,23 +1235,24 @@
       }
 
       let cellStateNote = '';
-      if (val !== 0 && !isGiven) {
-        if (g.autoCheck && val !== solution[i]) {
-          cell.classList.add('is-wrong');
-          cellStateNote = ', your mistake';
+      if (val !== 0 && !isGiven && !isHinted) {
+        if (g.autoCheck) {
+          if (val !== solution[i]) {
+            cell.classList.add('is-wrong');
+            cellStateNote = ', your mistake — press Erase to delete';
+          } else {
+            cellStateNote = ', your entry';
+          }
         } else if (conflicts.has(i)) {
           cell.classList.add('is-conflict');
-          cellStateNote = ', conflicts with another number';
+          cellStateNote = ', duplicate entry';
         } else {
-          cellStateNote = g.hinted.has(i) ? ', hint' : ', your entry';
+          cellStateNote = ', your entry';
         }
-      } else if (val !== 0 && isGiven) {
-        if (conflicts.has(i)) {
-          cell.classList.add('is-conflict');
-          cellStateNote = ', fixed game clue in conflict';
-        } else {
-          cellStateNote = ', fixed game clue';
-        }
+      } else if (isGiven) {
+        cellStateNote = ', fixed game clue (locked)';
+      } else if (isHinted) {
+        cellStateNote = ', computer hint (locked)';
       }
 
       cell.setAttribute(
@@ -1314,6 +1317,13 @@
     els.progressDetail.textContent = detailParts.join(' · ');
 
     els.undoBtn.disabled = g.history.length === 0 || g.completed || g.paused;
+    els.eraseBtn.disabled = (
+      g.completed ||
+      g.paused ||
+      g.selectedIdx < 0 ||
+      isLockedCell(g, g.selectedIdx) ||
+      (g.board[g.selectedIdx] === 0 && g.notes[g.selectedIdx].size === 0)
+    );
 
     updateTimerDisplay();
     renderAttemptsList();
@@ -1454,11 +1464,21 @@
     }
   }
 
+  function isLockedCell(g, idx) {
+    return idx >= 0 && (g.puzzleData.puzzle[idx] !== 0 || g.hinted.has(idx));
+  }
+
   function handleDigitInput(digit) {
     const g = state.activeGame;
     if (!g || g.paused || g.completed) return;
     const idx = g.selectedIdx;
-    if (idx < 0 || g.puzzleData.puzzle[idx] !== 0) return;
+    if (idx < 0) return;
+    if (isLockedCell(g, idx)) {
+      showToast(g.puzzleData.puzzle[idx] !== 0
+        ? 'Given clue is locked and cannot be changed.'
+        : 'Hinted number is locked and cannot be changed.');
+      return;
+    }
 
     if (g.notesMode) {
       if (g.board[idx] !== 0) {
@@ -1496,13 +1516,18 @@
     const g = state.activeGame;
     if (!g || g.paused || g.completed) return;
     const idx = g.selectedIdx;
-    if (idx < 0 || g.puzzleData.puzzle[idx] !== 0) return;
+    if (idx < 0) return;
+    if (isLockedCell(g, idx)) {
+      showToast(g.puzzleData.puzzle[idx] !== 0
+        ? 'Given clue is locked and cannot be deleted.'
+        : 'Hinted number is locked and cannot be deleted.');
+      return;
+    }
     if (g.board[idx] === 0 && g.notes[idx].size === 0) return;
 
     pushHistory(g, idx);
     g.board[idx] = 0;
     g.notes[idx].clear();
-    g.hinted.delete(idx);
     renderGame();
     persistCurrentGame();
   }
@@ -1510,11 +1535,17 @@
   function handleUndo() {
     const g = state.activeGame;
     if (!g || g.paused || g.completed || g.history.length === 0) return;
+    // Skip any history entries touching locked (given or hinted) cells
+    while (g.history.length > 0 && isLockedCell(g, g.history[g.history.length - 1].idx)) {
+      g.history.pop();
+    }
+    if (g.history.length === 0) {
+      renderGame();
+      return;
+    }
     const last = g.history.pop();
     g.board[last.idx] = last.val;
     g.notes[last.idx] = new Set(last.notes);
-    if (last.hinted) g.hinted.add(last.idx);
-    else g.hinted.delete(last.idx);
     g.selectedIdx = last.idx;
     renderGame();
     persistCurrentGame();
@@ -1526,24 +1557,25 @@
     const { puzzle, solution } = g.puzzleData;
 
     let target = -1;
-    if (g.selectedIdx >= 0 && puzzle[g.selectedIdx] === 0 && g.board[g.selectedIdx] !== solution[g.selectedIdx]) {
+    if (g.selectedIdx >= 0 && puzzle[g.selectedIdx] === 0 && !g.hinted.has(g.selectedIdx) && g.board[g.selectedIdx] !== solution[g.selectedIdx]) {
       target = g.selectedIdx;
     } else {
       const candidates = [];
       for (let i = 0; i < 81; i++) {
-        if (puzzle[i] === 0 && g.board[i] !== solution[i]) candidates.push(i);
+        if (puzzle[i] === 0 && !g.hinted.has(i) && g.board[i] !== solution[i]) candidates.push(i);
       }
       if (candidates.length === 0) return;
       target = candidates[Math.floor(Math.random() * candidates.length)];
     }
 
-    pushHistory(g, target);
     const val = solution[target];
     g.board[target] = val;
     g.notes[target].clear();
     g.hinted.add(target);
     g.hintsUsed++;
     g.selectedIdx = target;
+    // Remove earlier undo entries targeting this now-locked hint cell
+    g.history = g.history.filter(h => h.idx !== target);
     clearPeerNotes(g, target, val);
 
     renderGame();

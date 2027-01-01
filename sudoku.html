@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="sudoku.css?v=20261231-2">
+  <link rel="stylesheet" href="sudoku.css?v=20261231-3">
 </head>
 <body>
 
@@ -151,9 +151,9 @@
 
           <!-- Legend differentiating game clues vs player entries vs mistakes -->
           <div class="sdk-legend" aria-label="Number color legend">
-            <span class="lg-item"><span class="lg-swatch lg-given">4</span> Given (fixed)</span>
+            <span class="lg-item"><span class="lg-swatch lg-given">4</span> Given (locked)</span>
             <span class="lg-item"><span class="lg-swatch lg-player">4</span> Your entry</span>
-            <span class="lg-item"><span class="lg-swatch lg-conflict-given">4</span> Conflict clue</span>
+            <span class="lg-item"><span class="lg-swatch lg-hint">4</span> Hint (locked)</span>
             <span class="lg-item"><span class="lg-swatch lg-wrong">4</span> Mistake (delete)</span>
           </div>
 
@@ -339,7 +339,7 @@
   <!-- TOAST NOTIFICATION -->
   <div id="sdkToast" class="sdk-toast" role="status" aria-live="polite"></div>
 
-  <script src="sudoku.js?v=20261231-2"></script>
+  <script src="sudoku.js?v=20261231-3"></script>
 </body>
 </html>
 
