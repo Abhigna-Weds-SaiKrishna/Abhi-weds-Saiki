@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="sudoku.css?v=20261231-1">
+  <link rel="stylesheet" href="sudoku.css?v=20261231-2">
 </head>
 <body>
 
@@ -129,7 +129,13 @@
               <strong id="mobilePlayerName">Player</strong>
               <span id="mobileProgressText">0 of 36 solved</span>
             </div>
-            <div class="ms-timer" id="mobileTimer">00:00</div>
+            <div class="ms-right">
+              <div class="ms-mistakes" id="mobileMistakesBox" aria-label="Mistakes made">
+                <span class="msm-lbl">Mistakes</span>
+                <strong class="msm-val" id="mobileMistakes">0</strong>
+              </div>
+              <div class="ms-timer" id="mobileTimer">00:00</div>
+            </div>
           </div>
 
           <div class="sdk-board-wrap">
@@ -141,6 +147,14 @@
                 <button type="button" id="resumeBtn" class="sdk-btn sdk-btn-primary">Resume Game</button>
               </div>
             </div>
+          </div>
+
+          <!-- Legend differentiating game clues vs player entries vs mistakes -->
+          <div class="sdk-legend" aria-label="Number color legend">
+            <span class="lg-item"><span class="lg-swatch lg-given">4</span> Given (fixed)</span>
+            <span class="lg-item"><span class="lg-swatch lg-player">4</span> Your entry</span>
+            <span class="lg-item"><span class="lg-swatch lg-conflict-given">4</span> Conflict clue</span>
+            <span class="lg-item"><span class="lg-swatch lg-wrong">4</span> Mistake (delete)</span>
           </div>
 
           <!-- Action Toolbar -->
@@ -190,9 +204,16 @@
                 <h2 id="activePlayerName" class="sdk-active-player">Player</h2>
                 <p id="activeGameLabel" class="sdk-active-sub">Level 1 · Game #1</p>
               </div>
-              <div class="sdk-timer-box" aria-label="Elapsed time">
-                <span class="timer-label">Time</span>
-                <span id="gameTimer" class="timer-val">00:00</span>
+            </div>
+
+            <div class="sdk-stat-pair">
+              <div class="sdk-stat-box sdk-mistakes-box" id="mistakesBox" aria-label="Total mistakes on this puzzle" aria-live="polite">
+                <span class="stat-label">Mistakes</span>
+                <span id="gameMistakes" class="stat-val">0</span>
+              </div>
+              <div class="sdk-stat-box sdk-timer-box" aria-label="Elapsed time">
+                <span class="stat-label">Time</span>
+                <span id="gameTimer" class="stat-val">00:00</span>
               </div>
             </div>
 
@@ -293,6 +314,10 @@
           <span class="ws-lbl">Solved</span>
         </div>
         <div class="win-stat">
+          <span class="ws-val" id="winMistakes">0</span>
+          <span class="ws-lbl">Mistakes</span>
+        </div>
+        <div class="win-stat">
           <span class="ws-val" id="winHints">0</span>
           <span class="ws-lbl">Hints</span>
         </div>
@@ -314,7 +339,7 @@
   <!-- TOAST NOTIFICATION -->
   <div id="sdkToast" class="sdk-toast" role="status" aria-live="polite"></div>
 
-  <script src="sudoku.js?v=20261231-1"></script>
+  <script src="sudoku.js?v=20261231-2"></script>
 </body>
 </html>
 

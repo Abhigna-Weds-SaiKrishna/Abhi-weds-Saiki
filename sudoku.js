@@ -679,9 +679,13 @@
     // Sidebar / mobile stats
     mobilePlayerName: $('mobilePlayerName'),
     mobileProgressText: $('mobileProgressText'),
+    mobileMistakesBox: $('mobileMistakesBox'),
+    mobileMistakes: $('mobileMistakes'),
     mobileTimer: $('mobileTimer'),
     activePlayerName: $('activePlayerName'),
     activeGameLabel: $('activeGameLabel'),
+    mistakesBox: $('mistakesBox'),
+    gameMistakes: $('gameMistakes'),
     gameTimer: $('gameTimer'),
     progressSummary: $('progressSummary'),
     progressPercent: $('progressPercent'),
@@ -717,6 +721,7 @@
     winPlayerLine: $('winPlayerLine'),
     winTime: $('winTime'),
     winSolved: $('winSolved'),
+    winMistakes: $('winMistakes'),
     winHints: $('winHints'),
     winBestNote: $('winBestNote'),
     winShareBtn: $('winShareBtn'),
@@ -1208,7 +1213,11 @@
       const isGiven = puzzle[i] !== 0;
 
       cell.className = 'sdk-cell';
-      if (isGiven) cell.classList.add('is-given');
+      if (isGiven) {
+        cell.classList.add('is-given');
+      } else if (val !== 0 && !g.hinted.has(i)) {
+        cell.classList.add('is-player');
+      }
       if (g.hinted.has(i)) cell.classList.add('is-hinted');
 
       const r = ROW_INDEX[i];
@@ -1223,15 +1232,30 @@
         cell.classList.add('is-same');
       }
 
+      let cellStateNote = '';
       if (val !== 0 && !isGiven) {
         if (g.autoCheck && val !== solution[i]) {
           cell.classList.add('is-wrong');
+          cellStateNote = ', your mistake';
         } else if (conflicts.has(i)) {
           cell.classList.add('is-conflict');
+          cellStateNote = ', conflicts with another number';
+        } else {
+          cellStateNote = g.hinted.has(i) ? ', hint' : ', your entry';
         }
-      } else if (val !== 0 && isGiven && conflicts.has(i)) {
-        cell.classList.add('is-conflict');
+      } else if (val !== 0 && isGiven) {
+        if (conflicts.has(i)) {
+          cell.classList.add('is-conflict');
+          cellStateNote = ', fixed game clue in conflict';
+        } else {
+          cellStateNote = ', fixed game clue';
+        }
       }
+
+      cell.setAttribute(
+        'aria-label',
+        `Row ${r + 1}, Column ${c + 1}${val !== 0 ? ', value ' + val + cellStateNote : ', empty'}`
+      );
 
       if (val !== 0) {
         cell.textContent = String(val);
@@ -1276,8 +1300,15 @@
     els.progressFill.style.width = `${pct}%`;
     els.progressBar.setAttribute('aria-valuenow', String(pct));
 
+    const mistakeCount = g.mistakes || 0;
+    els.gameMistakes.textContent = String(mistakeCount);
+    els.mobileMistakes.textContent = String(mistakeCount);
+    els.mistakesBox.classList.toggle('has-mistakes', mistakeCount > 0);
+    els.mobileMistakesBox.classList.toggle('has-mistakes', mistakeCount > 0);
+
     const detailParts = [`${g.puzzleData.clues} starting clues`];
-    if (g.autoCheck && prog.wrong > 0) detailParts.push(`${prog.wrong} to fix`);
+    if (g.autoCheck && prog.wrong > 0) detailParts.push(`${prog.wrong} to delete`);
+    else if (!g.autoCheck && conflicts.size > 0) detailParts.push(`conflict on board`);
     detailParts.push(`${g.hintsUsed} hint${g.hintsUsed === 1 ? '' : 's'}`);
     if (!g.autoCheck) detailParts.push('auto-check off');
     els.progressDetail.textContent = detailParts.join(' · ');
@@ -1299,13 +1330,17 @@
 
     // Solved attempts
     results.forEach(r => {
+      const m = r.mistakes || 0;
+      const meta = [];
+      if (m > 0) meta.push(`${m} mistake${m === 1 ? '' : 's'}`);
+      if (r.hintsUsed > 0) meta.push(`${r.hintsUsed} hint${r.hintsUsed === 1 ? '' : 's'}`);
       rows.push({
         type: 'solved',
         name: r.name,
-        text: `${r.totalToSolve} of ${r.totalToSolve} solved`,
+        text: `${r.totalToSolve} of ${r.totalToSolve} solved${meta.length ? ' · ' + meta.join(' · ') : ''}`,
         timeSec: r.elapsedSec,
         isCurrent: false,
-        badge: r.hintsUsed > 0 ? `Solved (${r.hintsUsed}h)` : 'Solved'
+        badge: 'Solved'
       });
     });
 
@@ -1314,10 +1349,11 @@
       if (s.completed) return;
       const isCurr = playerKey(s.name) === playerKey(g.playerName);
       if (isCurr) return; // current player added live below
+      const m = s.mistakes || 0;
       rows.push({
         type: 'progress',
         name: s.name,
-        text: `${s.correctCount} of ${s.totalToSolve} solved`,
+        text: `${s.correctCount} of ${s.totalToSolve} solved · ${m} mistake${m === 1 ? '' : 's'}`,
         correctCount: s.correctCount || 0,
         timeSec: s.elapsedMs / 1000,
         isCurrent: false,
@@ -1328,12 +1364,13 @@
     // Current live player (if not yet solved)
     if (!g.completed) {
       const prog = countProgress(g);
+      const m = g.mistakes || 0;
       rows.push({
         type: 'current',
         name: g.playerName,
         text: g.autoCheck
-          ? `${prog.correct} of ${prog.total} solved`
-          : `${prog.filled} of ${prog.total} filled`,
+          ? `${prog.correct} of ${prog.total} solved · ${m} mistake${m === 1 ? '' : 's'}`
+          : `${prog.filled} of ${prog.total} filled · ${m} mistake${m === 1 ? '' : 's'}`,
         correctCount: g.autoCheck ? prog.correct : prog.filled,
         timeSec: getCurrentElapsedMs() / 1000,
         isCurrent: true,
@@ -1610,6 +1647,7 @@
     els.winPlayerLine.textContent = `Wonderful job, ${g.playerName}!`;
     els.winTime.textContent = formatTime(finalSec);
     els.winSolved.textContent = `${prog.total} / ${prog.total}`;
+    els.winMistakes.textContent = String(g.mistakes || 0);
     els.winHints.textContent = String(g.hintsUsed);
     els.winBestNote.hidden = !isBest;
     els.winNextBtn.hidden = g.gameNumber >= 100;
@@ -1688,8 +1726,8 @@
     const prog = countProgress(g);
     const link = buildShareUrl(g.level, g.gameNumber);
     const status = g.completed
-      ? `solved all ${prog.total}/${prog.total} numbers in ${formatTime(g.elapsedMs / 1000)}`
-      : `is at ${prog.correct} of ${prog.total} numbers solved (${formatTime(getCurrentElapsedMs() / 1000)})`;
+      ? `solved all ${prog.total}/${prog.total} numbers in ${formatTime(g.elapsedMs / 1000)} with ${g.mistakes || 0} mistake${(g.mistakes || 0) === 1 ? '' : 's'}`
+      : `is at ${prog.correct} of ${prog.total} numbers solved (${formatTime(getCurrentElapsedMs() / 1000)}, ${g.mistakes || 0} mistake${(g.mistakes || 0) === 1 ? '' : 's'})`;
     const msg = `Sudoku Challenge! ${g.playerName} ${status} on Level ${g.level} (${LEVEL_INFO[g.level].name}) · Game #${g.gameNumber}. Play the exact same puzzle: ${link}`;
     copyText(msg, 'Progress & challenge link copied!');
   });
@@ -1727,7 +1765,7 @@
     const g = state.activeGame;
     if (!g) return;
     const link = buildShareUrl(g.level, g.gameNumber);
-    const msg = `🏆 ${g.playerName} solved Sudoku Level ${g.level} (${LEVEL_INFO[g.level].name}) · Game #${g.gameNumber} in ${formatTime(g.elapsedMs / 1000)} (${g.puzzleData.totalToSolve}/${g.puzzleData.totalToSolve} numbers)! Try the same puzzle: ${link}`;
+    const msg = `🏆 ${g.playerName} solved Sudoku Level ${g.level} (${LEVEL_INFO[g.level].name}) · Game #${g.gameNumber} in ${formatTime(g.elapsedMs / 1000)} (${g.puzzleData.totalToSolve}/${g.puzzleData.totalToSolve} numbers, ${g.mistakes || 0} mistake${(g.mistakes || 0) === 1 ? '' : 's'})! Try the same puzzle: ${link}`;
     copyText(msg, 'Result copied! Ready to share.');
   });
   els.winNextBtn.addEventListener('click', () => {
