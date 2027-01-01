@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wedding Sudoku · Abhigna weds Sai Krishna</title>
+  <meta name="description" content="Play 500 deterministic Sudoku puzzles across 5 difficulty levels (100 games per level) and race your friends with the exact same puzzle number.">
+  <meta name="theme-color" content="#F5F0E8">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="sudoku.css?v=20261231-1">
+</head>
+<body>
+
+  <!-- TOP NAVIGATION -->
+  <header class="sdk-header">
+    <div class="sdk-header-inner">
+      <a href="index.html" class="sdk-back-link">
+        <span aria-hidden="true">&larr;</span>
+        <span>Wedding Invite</span>
+      </a>
+      <button type="button" id="brandHomeBtn" class="sdk-brand" title="Back to 100 Games">
+        Sudoku Lounge
+      </button>
+      <button type="button" id="headerPlayerBtn" class="sdk-player-pill" title="Set or switch player name">
+        <span class="sdk-player-dot" aria-hidden="true"></span>
+        <span id="headerPlayerName">Guest</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="sdk-main">
+
+    <!-- VIEW 1: LEVEL & 100-GAME LOBBY -->
+    <section id="lobbyView" class="sdk-view">
+      <div class="sdk-lobby-hero">
+        <p class="sdk-eyebrow">Sai Krishna weds Abhigna</p>
+        <h1 class="sdk-title">Play Sudoku Together</h1>
+        <p class="sdk-subtitle">
+          Pick a difficulty level (1–5) and a game number (1–100).<br>
+          Anyone who picks the same level &amp; number gets the exact same puzzle!
+        </p>
+      </div>
+
+      <!-- Difficulty Tabs -->
+      <div class="sdk-levels" role="tablist" aria-label="Difficulty levels">
+        <button type="button" class="sdk-level-tab active" data-level="1" role="tab" aria-selected="true">
+          <span class="lvl-num">Level 1</span>
+          <span class="lvl-name">Gentle</span>
+        </button>
+        <button type="button" class="sdk-level-tab" data-level="2" role="tab" aria-selected="false">
+          <span class="lvl-num">Level 2</span>
+          <span class="lvl-name">Easy</span>
+        </button>
+        <button type="button" class="sdk-level-tab" data-level="3" role="tab" aria-selected="false">
+          <span class="lvl-num">Level 3</span>
+          <span class="lvl-name">Medium</span>
+        </button>
+        <button type="button" class="sdk-level-tab" data-level="4" role="tab" aria-selected="false">
+          <span class="lvl-num">Level 4</span>
+          <span class="lvl-name">Hard</span>
+        </button>
+        <button type="button" class="sdk-level-tab" data-level="5" role="tab" aria-selected="false">
+          <span class="lvl-num">Level 5</span>
+          <span class="lvl-name">Expert</span>
+        </button>
+      </div>
+
+      <!-- Level Summary & Controls -->
+      <div class="sdk-card sdk-lobby-card">
+        <div class="sdk-lobby-toolbar">
+          <div class="sdk-level-info">
+            <h2 id="levelHeading" class="sdk-level-heading">Level 1 · Gentle</h2>
+            <p id="levelMeta" class="sdk-level-meta">100 unique puzzles · 45 clues · 36 numbers to solve</p>
+          </div>
+
+          <form id="jumpGameForm" class="sdk-jump-form">
+            <label for="jumpGameInput" class="sr-only">Jump to game number 1 to 100</label>
+            <input type="number" id="jumpGameInput" min="1" max="100" placeholder="Game # (1–100)" inputmode="numeric">
+            <button type="submit" class="sdk-btn sdk-btn-secondary">Go</button>
+          </form>
+        </div>
+
+        <div class="sdk-filter-row">
+          <div class="sdk-filters" role="group" aria-label="Filter games">
+            <button type="button" class="sdk-filter-chip active" data-filter="all">All (<span id="countAll">100</span>)</button>
+            <button type="button" class="sdk-filter-chip" data-filter="unsolved">Unsolved (<span id="countUnsolved">100</span>)</button>
+            <button type="button" class="sdk-filter-chip" data-filter="progress">In Progress (<span id="countProgress">0</span>)</button>
+            <button type="button" class="sdk-filter-chip" data-filter="solved">Solved (<span id="countSolved">0</span>)</button>
+          </div>
+          <div class="sdk-player-note">
+            Showing progress for <strong id="lobbyPlayerLabel">all players</strong>
+          </div>
+        </div>
+
+        <!-- 100 Games Grid -->
+        <div id="gamesGrid" class="sdk-games-grid" aria-label="List of 100 Sudoku games"></div>
+        <p id="emptyFilterMsg" class="sdk-empty-msg" hidden>No games match this filter yet.</p>
+      </div>
+    </section>
+
+    <!-- VIEW 2: ACTIVE GAME ARENA -->
+    <section id="gameView" class="sdk-view" hidden>
+      <div class="sdk-game-topbar">
+        <button type="button" id="backToLobbyBtn" class="sdk-btn sdk-btn-ghost">
+          <span aria-hidden="true">&larr;</span> All 100 Games
+        </button>
+
+        <div class="sdk-game-badge">
+          <span id="gameLevelBadge" class="badge-level">Level 1 · Gentle</span>
+          <span class="badge-sep">·</span>
+          <span id="gameNumberBadge" class="badge-num">Game #1</span>
+        </div>
+
+        <button type="button" id="copyLinkTopBtn" class="sdk-btn sdk-btn-outline" title="Copy link so a friend plays this exact same puzzle">
+          <span aria-hidden="true">🔗</span> Invite Friend
+        </button>
+      </div>
+
+      <div class="sdk-arena">
+        <!-- Left Column: Board + Controls -->
+        <div class="sdk-board-col">
+          <!-- Compact mobile progress strip (mirrors sidebar on small screens) -->
+          <div class="sdk-mobile-stats" aria-live="polite">
+            <div class="ms-player">
+              <strong id="mobilePlayerName">Player</strong>
+              <span id="mobileProgressText">0 of 36 solved</span>
+            </div>
+            <div class="ms-timer" id="mobileTimer">00:00</div>
+          </div>
+
+          <div class="sdk-board-wrap">
+            <div id="sudokuBoard" class="sdk-board" role="grid" aria-label="Sudoku 9 by 9 grid"></div>
+            <div id="pauseOverlay" class="sdk-pause-overlay" hidden>
+              <div class="sdk-pause-box">
+                <p class="pause-title">Game Paused</p>
+                <p class="pause-sub">Your timer is safely stopped.</p>
+                <button type="button" id="resumeBtn" class="sdk-btn sdk-btn-primary">Resume Game</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Toolbar -->
+          <div class="sdk-tools" role="toolbar" aria-label="Sudoku tools">
+            <button type="button" id="undoBtn" class="sdk-tool-btn" title="Undo (Ctrl+Z)">
+              <span class="tool-icon" aria-hidden="true">↩</span>
+              <span>Undo</span>
+            </button>
+            <button type="button" id="eraseBtn" class="sdk-tool-btn" title="Erase (Backspace)">
+              <span class="tool-icon" aria-hidden="true">⌫</span>
+              <span>Erase</span>
+            </button>
+            <button type="button" id="notesBtn" class="sdk-tool-btn" title="Toggle Notes (N)" aria-pressed="false">
+              <span class="tool-icon" aria-hidden="true">✎</span>
+              <span>Notes <em id="notesState">Off</em></span>
+            </button>
+            <button type="button" id="hintBtn" class="sdk-tool-btn" title="Fill selected cell or one empty cell">
+              <span class="tool-icon" aria-hidden="true">💡</span>
+              <span>Hint</span>
+            </button>
+            <button type="button" id="checkBtn" class="sdk-tool-btn active" title="Toggle automatic mistake checking" aria-pressed="true">
+              <span class="tool-icon" aria-hidden="true">✓</span>
+              <span>Check <em id="checkState">On</em></span>
+            </button>
+            <button type="button" id="pauseBtn" class="sdk-tool-btn" title="Pause timer (P)">
+              <span class="tool-icon" aria-hidden="true">⏸</span>
+              <span>Pause</span>
+            </button>
+          </div>
+
+          <!-- Number Pad -->
+          <div id="numberPad" class="sdk-numpad" aria-label="Number pad 1 to 9"></div>
+
+          <div class="sdk-board-footer-actions">
+            <button type="button" id="resetGameBtn" class="sdk-link-danger">Reset this puzzle</button>
+            <span class="sdk-kb-hint">Keyboard: arrows, 1–9, N notes, Backspace, Ctrl+Z</span>
+          </div>
+        </div>
+
+        <!-- Right Column: Live Progress & Friends Panel -->
+        <aside class="sdk-side-col">
+          <!-- Current Player Live Progress -->
+          <div class="sdk-card sdk-progress-card">
+            <div class="sdk-card-eyebrow">Now Playing</div>
+            <div class="sdk-active-player-row">
+              <div>
+                <h2 id="activePlayerName" class="sdk-active-player">Player</h2>
+                <p id="activeGameLabel" class="sdk-active-sub">Level 1 · Game #1</p>
+              </div>
+              <div class="sdk-timer-box" aria-label="Elapsed time">
+                <span class="timer-label">Time</span>
+                <span id="gameTimer" class="timer-val">00:00</span>
+              </div>
+            </div>
+
+            <div class="sdk-progress-block" aria-live="polite">
+              <div class="sdk-progress-text-row">
+                <strong id="progressSummary">0 of 36 numbers solved</strong>
+                <span id="progressPercent" class="sdk-progress-pct">0%</span>
+              </div>
+              <div class="sdk-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar">
+                <div class="sdk-progress-fill" id="progressFill" style="width: 0%;"></div>
+              </div>
+              <p id="progressDetail" class="sdk-progress-detail">45 starting clues · 0 mistakes · 0 hints</p>
+            </div>
+
+            <div class="sdk-side-actions">
+              <button type="button" id="shareProgressBtn" class="sdk-btn sdk-btn-secondary">
+                Share Progress &amp; Link
+              </button>
+              <button type="button" id="switchPlayerBtn" class="sdk-btn sdk-btn-outline">
+                Switch / Add Friend
+              </button>
+            </div>
+          </div>
+
+          <!-- Attempts / Leaderboard for this specific game number -->
+          <div class="sdk-card sdk-attempts-card">
+            <div class="sdk-attempts-header">
+              <div>
+                <div class="sdk-card-eyebrow">Same Puzzle Comparison</div>
+                <h3 class="sdk-attempts-title">Players on Game #<span id="attemptsGameNum">1</span></h3>
+              </div>
+            </div>
+            <p class="sdk-attempts-note">
+              Saved on this device. Send the invite link so friends playing on their own phone get this exact puzzle.
+            </p>
+            <ul id="attemptsList" class="sdk-attempts-list"></ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: ENTER PLAYER NAME BEFORE STARTING -->
+  <div id="startModal" class="sdk-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="startModalTitle">
+    <div class="sdk-modal">
+      <button type="button" id="closeStartModal" class="sdk-modal-close" aria-label="Close">&times;</button>
+      <p class="sdk-eyebrow" id="startModalEyebrow">Level 1 · Gentle</p>
+      <h2 id="startModalTitle" class="sdk-modal-title">Game #1</h2>
+      <p class="sdk-modal-sub" id="startModalSub">
+        45 starting clues · 36 numbers to solve.<br>
+        Enter your name to start the timer.
+      </p>
+
+      <form id="startGameForm">
+        <div class="sdk-form-field">
+          <label for="playerNameInput">Your Name</label>
+          <input type="text" id="playerNameInput" maxlength="28" placeholder="Enter your name (e.g. Sai Krishna)" required autocomplete="name">
+        </div>
+
+        <div id="recentPlayersWrap" class="sdk-recent-players" hidden>
+          <span class="recent-label">Recent players:</span>
+          <div id="recentPlayersChips" class="recent-chips"></div>
+        </div>
+
+        <div id="resumeChoiceWrap" class="sdk-resume-banner" hidden>
+          <span id="resumeChoiceText">Saved progress found!</span>
+        </div>
+
+        <div class="sdk-modal-actions">
+          <button type="submit" id="startGameBtn" class="sdk-btn sdk-btn-primary">Start Game</button>
+          <button type="button" id="startFreshBtn" class="sdk-btn sdk-btn-outline" hidden>Start Fresh</button>
+        </div>
+
+        <button type="button" id="modalCopyLinkBtn" class="sdk-btn sdk-btn-ghost sdk-modal-share">
+          <span aria-hidden="true">🔗</span> Copy Challenge Link for a Friend
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: PUZZLE SOLVED -->
+  <div id="winModal" class="sdk-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="winModalTitle">
+    <div class="sdk-modal sdk-win-modal">
+      <button type="button" id="closeWinModal" class="sdk-modal-close" aria-label="Close">&times;</button>
+      <div class="sdk-win-icon" aria-hidden="true">🏆</div>
+      <p class="sdk-eyebrow" id="winModalEyebrow">Level 1 · Game #1</p>
+      <h2 id="winModalTitle" class="sdk-modal-title">Puzzle Solved!</h2>
+      <p class="sdk-win-player" id="winPlayerLine">Well done, Player!</p>
+
+      <div class="sdk-win-stats">
+        <div class="win-stat">
+          <span class="ws-val" id="winTime">00:00</span>
+          <span class="ws-lbl">Time</span>
+        </div>
+        <div class="win-stat">
+          <span class="ws-val" id="winSolved">36 / 36</span>
+          <span class="ws-lbl">Solved</span>
+        </div>
+        <div class="win-stat">
+          <span class="ws-val" id="winHints">0</span>
+          <span class="ws-lbl">Hints</span>
+        </div>
+      </div>
+
+      <p id="winBestNote" class="sdk-best-note" hidden>New best time on this device!</p>
+
+      <div class="sdk-modal-actions">
+        <button type="button" id="winShareBtn" class="sdk-btn sdk-btn-primary">Copy Result to Share</button>
+        <button type="button" id="winNextBtn" class="sdk-btn sdk-btn-secondary">Next Game &rarr;</button>
+      </div>
+      <div class="sdk-win-sub-actions">
+        <button type="button" id="winSwitchBtn" class="sdk-btn sdk-btn-ghost">Let a Friend Play Same Game</button>
+        <button type="button" id="winLobbyBtn" class="sdk-btn sdk-btn-ghost">All 100 Games</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="sdkToast" class="sdk-toast" role="status" aria-live="polite"></div>
+
+  <script src="sudoku.js?v=20261231-1"></script>
+</body>
+</html>
+

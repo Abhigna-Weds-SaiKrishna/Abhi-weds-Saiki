@@ -751,6 +751,43 @@ select.v2-input {
   box-shadow: 0 4px 14px rgba(27, 56, 43, 0.04);
 }
 
+.v2-footer-game {
+  margin-top: 24px;
+}
+
+.v2-btn-sudoku {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(135deg, var(--rose) 0%, #c26975 100%);
+  color: #ffffff;
+  text-decoration: none;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  padding: 12px 28px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 10px 24px rgba(183, 93, 105, 0.34);
+  transition: all 0.25s ease;
+}
+
+.v2-btn-sudoku:hover {
+  background: linear-gradient(135deg, var(--rose-hover) 0%, #ab525f 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(183, 93, 105, 0.44);
+}
+
+.v2-btn-sudoku .arrow {
+  transition: transform 0.2s ease;
+}
+
+.v2-btn-sudoku:hover .arrow {
+  transform: translateX(4px);
+}
+
 /* Emoji Burst Animation */
 .emoji-burst {
   position: fixed;
